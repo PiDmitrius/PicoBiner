@@ -9,9 +9,25 @@ A macOS utility that remaps key combinations and, optionally, mouse buttons by r
 ## Requirements
 
 - macOS 15 or later, on Apple silicon or Intel.
-- Apple Command Line Tools: `xcode-select --install`. Xcode and third-party packages are not needed.
+- To build from source, Apple Command Line Tools: `xcode-select --install`. Xcode and third-party packages are not needed.
 
-## Build
+## Get the app
+
+Installation takes `build/PicoBiner.app` in the source tree: either from a release or built locally.
+
+### From a release
+
+A [release](https://github.com/PiDmitrius/PicoBiner/releases) has `PicoBiner-vX.Y.Z-universal.zip` with `PicoBiner.app`, its `.sha256` file and the source code. The app is built by GitHub Actions from the release tag, signed ad-hoc and not notarized. Download the three files into one directory, check the archive and put the app into the source tree of the same version. Safari unpacks downloaded archives by default: turn off Safari → Settings → General → Open "safe" files after downloading, or use another browser.
+
+```sh
+shasum -a 256 -c PicoBiner-vX.Y.Z-universal.zip.sha256 &&
+  tar -xzf PicoBiner-X.Y.Z.tar.gz && cd PicoBiner-X.Y.Z &&
+  ditto -x -k ../PicoBiner-vX.Y.Z-universal.zip build
+```
+
+If macOS refuses to open PicoBiner because it cannot verify the developer, allow it in System Settings → Privacy & Security → Open Anyway, then run `scripts/picobiner.sh check` again.
+
+### From source
 
 ```sh
 scripts/build.sh
@@ -20,6 +36,8 @@ scripts/build.sh
 The result is `build/PicoBiner.app`: a universal executable (arm64 and x86_64) with a local signature without a certificate (ad-hoc) and the icon from `Resources/`. The script checks the signature and system dependencies and prints the architectures, signature, SHA-256 and size. To sign with an identity from the keychain: `scripts/build.sh "NAME"`.
 
 ## Install
+
+In the source tree with `build/PicoBiner.app`:
 
 ```sh
 scripts/picobiner.sh place
@@ -100,7 +118,7 @@ The service is paused, and for 5 seconds (at most 600) PicoBiner prints every pr
 scripts/picobiner.sh disable   # stop, restoring Caps Lock, and disable autostart
 ```
 
-- **Update:** `scripts/build.sh`, `disable`, `place`, grant permissions again, `check`, `enable`.
+- **Update:** get the new `build/PicoBiner.app` (see [Get the app](#get-the-app)), `disable`, `place`, grant permissions again, `check`, `enable`.
 - **Rollback:** `disable`, `scripts/picobiner.sh rollback` (restores the latest `PicoBiner.app.prev-DATE`), grant permissions again, `check`, `enable`.
 
 No command deletes the configuration or the log.
@@ -121,6 +139,8 @@ Without installing: `open -n -W --stdout "$(tty)" --stderr "$(tty)" build/PicoBi
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes to `dev` and `main` and on pull requests to `main`, with read-only repository access and no secrets:
 
 - **Linux**: `scripts/test.sh`, the Core tests in Docker.
-- **macOS**: `scripts/build.sh`, a universal ad-hoc signed build; then it checks both architectures, the version, the icon and the signature, and runs the built app with `--check` on a valid and an invalid temporary configuration.
+- **macOS**: `scripts/build.sh`, a universal ad-hoc signed build, then `scripts/check-app.sh`: both architectures, the version, the icon and the signature, and the built app's `--check` on a valid and an invalid temporary configuration.
 
-CI does not grant permissions, intercept input or install the service. Before a release, check manually on a Mac: `scripts/picobiner.sh place`, permissions, `check`, `enable`, the rules on a physical keyboard, diagnostics, `disable` and `rollback`.
+[`.github/workflows/release.yml`](.github/workflows/release.yml) publishes a release for a `vX.Y.Z` tag: on the tag push, or started manually from `main` for an existing tag. It checks that the tag points to the pushed commit or, for a manual run, to the given commit SHA, that this commit is on `main`, that `Info.plist` has version `X.Y.Z` and that the release does not exist yet; builds the tag with `scripts/build.sh`; packs `PicoBiner.app` with `ditto`; unpacks the archive and checks the app with `scripts/check-app.sh`; rechecks that the tag still points to the same commit; and publishes the archive with its SHA-256.
+
+CI and the release workflow do not grant permissions, intercept input or install the service. Before tagging a release, check manually on a Mac: `scripts/picobiner.sh place`, permissions, `check`, `enable`, the rules on a physical keyboard, diagnostics, `disable` and `rollback`.
