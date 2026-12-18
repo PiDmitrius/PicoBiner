@@ -8,11 +8,11 @@
     </g>
   </defs>
   <g fill="none" stroke="#f5f7fa" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter">
-    <g transform="translate(10 5)">
-      <path d="M9 1H1V9H7.5"/>
+    <g transform="translate(10 7)">
+      <path d="M9 1H1V9"/>
       <use xlink:href="#bend" x="9"/>
     </g>
-    <g transform="translate(10 17)">
+    <g transform="translate(10 15)">
       <path d="M11 1H1V9H9.5"/>
       <use xlink:href="#bend" x="11"/>
     </g>
