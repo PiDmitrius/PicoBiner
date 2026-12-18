@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16" viewBox="0 0 16 16">
+  <rect x="0" y="0" width="16" height="16" rx="4" fill="#161b22"/>
+  <defs>
+    <!-- Arc centers (0, 1.5) and (-0.75, 3.5). The gate follows their common external tangent. -->
+    <g id="bend">
+      <path d="M-1 0.5H0A1 1 0 0 1 0.9363292 1.8511234 M0.1863292 3.8511234A1 1 0 0 1 -0.75 4.5h-1"/>
+      <path stroke="#ff7900" d="M0.9363292 1.8511234L0.1863292 3.8511234"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#f5f7fa" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter">
+    <g transform="translate(5 2)">
+      <path d="M4.5 0.5H0.5V4.5H3.75"/>
+      <use xlink:href="#bend" x="4.5"/>
+    </g>
+    <g transform="translate(5 9)">
+      <path d="M5.5 0.5H0.5V4.5H4.75"/>
+      <use xlink:href="#bend" x="5.5"/>
+    </g>
+  </g>
+</svg>

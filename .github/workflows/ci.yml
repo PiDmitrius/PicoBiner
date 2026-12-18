@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/test.sh
+
+  macos-build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/build.sh
+      - name: Check the bundle
+        run: |
+          set -eu
+          app=build/PicoBiner.app
+          lipo "$app/Contents/MacOS/PicoBiner" -verify_arch arm64 x86_64
+          [ "$(lipo -archs "$app/Contents/MacOS/PicoBiner" | wc -w)" -eq 2 ]
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$version" ]
+          test -s "$app/Contents/Resources/PicoBiner.icns"
+          codesign --verify --strict "$app"
+          codesign -dv "$app" 2>&1 | grep -qx 'Signature=adhoc'
+      - name: Smoke check
+        run: |
+          set -eu
+          bin=$PWD/build/PicoBiner.app/Contents/MacOS/PicoBiner
+          ok=$RUNNER_TEMP/ok.json
+          bad=$RUNNER_TEMP/bad.json
+          printf '%s\n' '{"excluded_apps": [], "rules": [{"from": {"key": "home", "modifiers": []}, "key": {"key": "left_arrow", "modifiers": ["left_command"]}}]}' >"$ok"
+          printf '%s\n' '{"excluded_apps": [], "rules": [{"from": {"key": "no_such_key", "modifiers": []}, "key": {"key": "left_arrow", "modifiers": []}}]}' >"$bad"
+          status=0
+          "$bin" --check --config "$ok" >"$RUNNER_TEMP/ok.txt" || status=$?
+          cat "$RUNNER_TEMP/ok.txt"
+          [ "$status" -eq 0 ]
+          grep -qxF 'Bundle: io.github.pidmitrius.picobiner' "$RUNNER_TEMP/ok.txt"
+          grep -qxF "Configuration $ok: keyboard rules 1, mouse rules 0, excluded apps 0" "$RUNNER_TEMP/ok.txt"
+          status=0
+          "$bin" --check --config "$bad" >"$RUNNER_TEMP/bad.txt" || status=$?
+          cat "$RUNNER_TEMP/bad.txt"
+          [ "$status" -eq 1 ]
+          grep -qF "Configuration error: $bad: " "$RUNNER_TEMP/bad.txt"
