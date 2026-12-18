@@ -31,8 +31,8 @@ jobs:
         run: |
           set -eu
           app=build/PicoBiner.app
-          lipo "$app/Contents/MacOS/PicoBiner" -verify_arch arm64 x86_64
-          [ "$(lipo -archs "$app/Contents/MacOS/PicoBiner" | wc -w)" -eq 2 ]
+          archs=$(lipo -archs "$app/Contents/MacOS/PicoBiner")
+          [ "$(printf '%s\n' $archs | sort | paste -sd ' ' -)" = "arm64 x86_64" ] || { echo "unexpected architectures: $archs" >&2; exit 1; }
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$version" ]
           test -s "$app/Contents/Resources/PicoBiner.icns"
