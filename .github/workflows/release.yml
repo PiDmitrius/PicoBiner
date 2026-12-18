@@ -1,0 +1,138 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag on main, for example v0.1.0
+        required: true
+        type: string
+      commit:
+        description: Full SHA of the commit the tag must point to
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve the tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          case $GITHUB_EVENT_NAME in
+            push) tag=$GITHUB_REF_NAME; commit=$GITHUB_SHA ;;
+            workflow_dispatch)
+              [ "$GITHUB_REF" = refs/heads/main ] || { echo "run the workflow from main, not $GITHUB_REF" >&2; exit 1; }
+              tag=$INPUT_TAG
+              commit=$INPUT_COMMIT ;;
+            *) echo "unexpected event $GITHUB_EVENT_NAME" >&2; exit 1 ;;
+          esac
+          [[ $tag =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "not a release tag: $tag" >&2; exit 1; }
+          [[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "not a full commit SHA: $commit" >&2; exit 1; }
+          if out=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" 2>&1); then
+            echo "release $tag already exists" >&2
+            exit 1
+          elif [[ $out != *"(HTTP 404)"* ]]; then
+            echo "cannot check for an existing release: $out" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "commit=$commit" >>"$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          path: src
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the source
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          COMMIT: ${{ steps.tag.outputs.commit }}
+        run: |
+          set -eu
+          cd src
+          [ "$(git rev-parse HEAD)" = "$COMMIT" ] && [ "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$COMMIT" ] || { echo "$TAG is not at $COMMIT" >&2; exit 1; }
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main || { echo "$TAG is not on main" >&2; exit 1; }
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)
+          [ "v$version" = "$TAG" ] || { echo "Info.plist version $version does not match $TAG" >&2; exit 1; }
+          [ -z "$(git status --porcelain)" ] || { echo "the checkout is not clean" >&2; exit 1; }
+      - run: src/scripts/build.sh
+      - name: Package and check
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -eu
+          name=PicoBiner-$TAG-universal.zip
+          mkdir dist
+          ditto -c -k --sequesterRsrc --keepParent src/build/PicoBiner.app "dist/$name"
+          unpacked=$RUNNER_TEMP/unpacked
+          mkdir "$unpacked"
+          ditto -x -k "dist/$name" "$unpacked"
+          [ "$(ls -A "$unpacked")" = PicoBiner.app ] || { echo "unexpected archive root: $(ls -A "$unpacked")" >&2; exit 1; }
+          diff -r src/build/PicoBiner.app "$unpacked/PicoBiner.app"
+          scripts/check-app.sh "$unpacked/PicoBiner.app" "${TAG#v}"
+          (cd dist && shasum -a 256 "$name" >"$name.sha256" && shasum -a 256 -c "$name.sha256")
+      - name: Publish
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          COMMIT: ${{ steps.tag.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=${TAG#v}
+          name=PicoBiner-$TAG-universal.zip
+          sha256=$(cut -d ' ' -f 1 "dist/$name.sha256")
+          remote=$(git -C src ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | sort -k 2 | tail -n 1 | cut -f 1)
+          [ "$remote" = "$COMMIT" ] || { echo "$TAG now points to ${remote:-nothing}, not $COMMIT" >&2; exit 1; }
+          cat >"$RUNNER_TEMP/notes.md" <<NOTES
+          PicoBiner $version for macOS 15 or later: remaps key combinations and, optionally, mouse buttons by rules from a configuration file. See [README.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/README.md) and [CONTRACT.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CONTRACT.md).
+
+          ## Download
+
+          - \`$name\`: \`PicoBiner.app\`, universal (Apple silicon and Intel), built by GitHub Actions from tag \`$TAG\` (commit \`$COMMIT\`).
+          - SHA-256: \`$sha256\`, also in \`$name.sha256\`.
+
+          The app has an ad-hoc signature: it is not signed with a Developer ID and not notarized by Apple.
+
+          ## Install
+
+          The service script and the example configuration come from the source code of the same tag.
+
+          1. Download \`$name\`, \`$name.sha256\` and Source code (tar.gz) from this release into one directory and check the archive. Safari unpacks downloaded archives by default: turn off Safari → Settings → General → Open "safe" files after downloading, or use another browser.
+
+             \`\`\`sh
+             shasum -a 256 -c $name.sha256
+             \`\`\`
+
+          2. Unpack the source code and put the app into its \`build\` directory:
+
+             \`\`\`sh
+             tar -xzf PicoBiner-$version.tar.gz && cd PicoBiner-$version && ditto -x -k ../$name build
+             \`\`\`
+
+          3. Continue with [Install](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/README.md#install) in README.md: \`scripts/picobiner.sh place\`, permissions, \`check\`, \`enable\`.
+
+          If macOS refuses to open PicoBiner because it cannot verify the developer, allow it in System Settings → Privacy & Security → Open Anyway, then run \`scripts/picobiner.sh check\` again.
+          NOTES
+          gh release create "$TAG" "dist/$name" "dist/$name.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "PicoBiner $version" --notes-file "$RUNNER_TEMP/notes.md"
