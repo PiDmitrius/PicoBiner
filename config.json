@@ -1,0 +1,448 @@
+{
+  "excluded_apps": [],
+  "rules": [
+    {
+      "from": {
+        "key": "caps_lock",
+        "modifiers": "any"
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ],
+        "language": "en"
+      },
+      "input_source": "com.apple.keylayout.Russian"
+    },
+    {
+      "from": {
+        "key": "caps_lock",
+        "modifiers": "any"
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ],
+        "language": "ru"
+      },
+      "input_source": "com.apple.keylayout.US"
+    },
+    {
+      "from": {
+        "key": "caps_lock",
+        "modifiers": "any"
+      },
+      "when": {
+        "apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "left_shift",
+        "modifiers": [
+          "left_option"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "slash",
+        "modifiers": []
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ],
+        "language": "ru"
+      },
+      "key": {
+        "key": "7",
+        "modifiers": [
+          "right_shift"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "slash",
+        "modifiers": [
+          "right_shift"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ],
+        "language": "ru"
+      },
+      "key": {
+        "key": "6",
+        "modifiers": [
+          "right_shift"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "7",
+        "modifiers": [
+          "right_shift"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ],
+        "language": "ru"
+      },
+      "key": {
+        "key": "slash",
+        "modifiers": [
+          "right_shift"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "page_down",
+        "modifiers": []
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "page_down",
+        "modifiers": [
+          "left_option"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "page_up",
+        "modifiers": []
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "page_up",
+        "modifiers": [
+          "left_option"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "home",
+        "modifiers": []
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "left_arrow",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "end",
+        "modifiers": []
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "right_arrow",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "end",
+        "modifiers": [
+          "left_shift"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "right_arrow",
+        "modifiers": [
+          "left_shift",
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "c",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos",
+          "com.googlecode.iterm2",
+          "com.apple.Terminal"
+        ]
+      },
+      "key": {
+        "key": "c",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "v",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "v",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "s",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "s",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "f",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "f",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "h",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "h",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "z",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos",
+          "com.googlecode.iterm2",
+          "com.apple.Terminal"
+        ]
+      },
+      "key": {
+        "key": "z",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "y",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "z",
+        "modifiers": [
+          "left_command",
+          "left_shift"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "a",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "a",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "x",
+        "modifiers": [
+          "left_control"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos",
+          "com.googlecode.iterm2",
+          "com.apple.Terminal"
+        ]
+      },
+      "key": {
+        "key": "x",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "grave_accent_and_tilde",
+        "modifiers": []
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ],
+        "language": "ru"
+      },
+      "key": {
+        "key": "non_us_pound",
+        "modifiers": []
+      }
+    },
+    {
+      "from": {
+        "key": "3",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ],
+        "language": "ru"
+      },
+      "key": {
+        "key": "3",
+        "modifiers": [
+          "left_option"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "delete_forward",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos",
+          "com.googlecode.iterm2",
+          "com.apple.Terminal"
+        ]
+      },
+      "key": {
+        "key": "x",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    },
+    {
+      "from": {
+        "key": "insert",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "when": {
+        "except_apps": [
+          "com.microsoft.rdc.macos"
+        ]
+      },
+      "key": {
+        "key": "v",
+        "modifiers": [
+          "left_command"
+        ]
+      }
+    }
+  ]
+}
